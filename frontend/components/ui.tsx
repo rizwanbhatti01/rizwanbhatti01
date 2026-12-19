@@ -15,8 +15,11 @@ export const Btn = ({ children, ...p }: React.ButtonHTMLAttributes<HTMLButtonEle
 );
 export const Input = (p: React.InputHTMLAttributes<HTMLInputElement> & { label: string }) => {
   const { label, ...rest } = p;
+  const cls = rest.type === "color"
+    ? "h-10 w-full cursor-pointer rounded-lg border border-slate-300 bg-white p-1"
+    : "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none";
   return (<label className="block text-sm"><span className="mb-1 block text-slate-600">{label}</span>
-    <input {...rest} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none" /></label>);
+    <input {...rest} className={cls} /></label>);
 };
 export const Select = (p: React.SelectHTMLAttributes<HTMLSelectElement> & { label: string }) => {
   const { label, children, ...rest } = p;
