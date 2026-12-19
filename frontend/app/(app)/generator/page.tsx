@@ -35,9 +35,10 @@ export default function Generator() {
     </Card>
     <div className="grid gap-4 md:grid-cols-3">
       <Card title="Issued statements"><ul className="space-y-2 text-sm">{statements.map((s) => (
-        <li key={s.id} className="flex items-center justify-between gap-2"><span className="truncate">{s.reference} {s.is_demo && <Badge tone="amber">fixture</Badge>} {s.signed && <Badge tone="blue">test-signed</Badge>}</span>
+        <li key={s.id} className="flex items-center justify-between gap-2"><span className="truncate">{s.reference} {s.is_demo && <Badge tone="amber">fixture</Badge>} {s.signed && <Badge tone="blue">test-signed</Badge>} {s.status === "revoked" && <Badge tone="red">revoked</Badge>}</span>
           <span className="flex gap-2 whitespace-nowrap"><button className="underline" onClick={() => preview(s.id)}>Preview</button>
             {can(me, "download") && <button className="underline" onClick={() => download(`/statements/${s.id}/file`, s.reference + ".pdf")}>Download</button>}
+            {can(me, "revoke") && s.status !== "revoked" && <button className="text-red-600 underline" onClick={() => { const reason = window.prompt("Reason for revoking (min 5 chars)"); if (reason) run(async () => { await post(`/statements/${s.id}/revoke`, { reason }); load(); }); }}>Revoke</button>}
             {can(me, "sign_test") && <button className="underline" title="Isolated test only – self-signed" onClick={() => run(async () => { await post(`/statements/${s.id}/sign-test`); load(); })}>Test-sign</button>}</span></li>))}</ul></Card>
       <div className="md:col-span-2"><Card title="PDF preview">{pdf ? <iframe src={pdf} className="h-[75vh] w-full rounded border" title="PDF preview" /> : <p className="text-sm text-slate-500">Generate or select a statement to preview.</p>}</Card></div>
     </div>

@@ -21,7 +21,8 @@ return [
 
     'allowed_origins' => [env('FRONTEND_URL', 'http://localhost:3000')],
 
-    'allowed_origins_patterns' => [],
+    // Local development only: any localhost/127.0.0.1 port. Production must set FRONTEND_URL and APP_ENV=production.
+    'allowed_origins_patterns' => env('APP_ENV') === 'local' ? ['#^https?://(localhost|127\.0\.0\.1)(:\d+)?/?$#'] : [],
 
     'allowed_headers' => ['*'],
 

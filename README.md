@@ -36,8 +36,11 @@ php artisan serve --port 8000        # set SIGNING_DRIVER=test in .env to try te
 
 # 3. Frontend (port 3000)
 cd frontend && npm install && cp .env.example .env.local && npm run dev
+# The UI calls /api on its own origin; Next proxies to Laravel (BACKEND_URL, default http://127.0.0.1:8000) - no CORS needed.
 ```
 Seeded local users (password `ChangeMe-Local-123`, **change/remove outside a laptop**): `super@`, `admin@`, `dev@`, `auditor@`, `viewer@` `studio.test`.
+
+Helper scripts: `scripts/setup-windows.ps1`, `scripts/start-windows.ps1` (Windows 11), `scripts/start-linux.sh`.
 
 ## Tests
 ```bash
@@ -59,4 +62,5 @@ cd analyzer && pytest                     # metadata, fonts, hash, signature val
 * Oracle adapter needs `yajra/laravel-oci8` and DBA-approved views/columns (see guide); untested without a bank DB.
 * HSM/PKCS#11 signer, trusted timestamps, OCSP/CRL checks.
 * Verification portal on a bank-controlled domain + QR (endpoint stub `GET /api/verify/{ref}` returns minimal data only).
-* Statement revocation UI, retention/deletion jobs, MFA/SSO, DB-level append-only audit enforcement, E2E browser tests, Windows installer script.
+* Retention/deletion jobs, MFA/SSO, automated E2E browser tests (a manual browser pass was only partly possible; see below).
+* Revocation (admin/super admin, audited, reflected by `/api/verify`) and DB-level append-only audit triggers (SQLite) are implemented; port the triggers to Oracle for production.

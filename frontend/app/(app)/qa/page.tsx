@@ -20,7 +20,7 @@ export default function QA() {
         <div className="space-y-2"><Input label="Template name" value={tpl.name} onChange={(e) => setTpl({ ...tpl, name: e.target.value })} />
           <Select label="Baseline (an approved generated statement)" value={tpl.statement_id} onChange={(e) => setTpl({ ...tpl, statement_id: e.target.value })}>
             <option value="">None</option>{statements.map((s) => <option key={s.id} value={s.id}>{s.reference}</option>)}</Select>
-          <Input label="Required texts (one per line)" value={tpl.required} onChange={(e) => setTpl({ ...tpl, required: e.target.value })} placeholder="comma separated: Account Statement, Opening balance" />
+          <Input label="Required texts (comma separated)" value={tpl.required} onChange={(e) => setTpl({ ...tpl, required: e.target.value })} placeholder="Account Statement, Opening balance" />
           <Btn disabled={!tpl.name} onClick={() => run(async () => { await post("/qa/templates", { name: tpl.name, statement_id: tpl.statement_id || null,
             required_texts: tpl.required.split(",").map((s) => s.trim()).filter(Boolean) }); load(); })}>Save template</Btn></div></Card>
       <Card title="Run QA">

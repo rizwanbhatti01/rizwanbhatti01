@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration {
@@ -72,6 +73,7 @@ return new class extends Migration {
             $t->boolean('is_demo')->default(true);
             $t->string('status')->default('issued');      // issued | revoked
             $t->timestamp('revoked_at')->nullable();
+            $t->string('revoke_reason')->nullable();
             $t->string('path');
             $t->string('sha256', 64);
             $t->boolean('signed')->default(false);
@@ -125,10 +127,18 @@ return new class extends Migration {
             $t->string('hash', 64);
             $t->timestamp('created_at');
         });
+
+        // Append-only enforcement at DB level (SQLite here; use equivalent Oracle/PostgreSQL triggers in production).
+        if (DB::getDriverName() === 'sqlite') {
+            DB::unprepared("CREATE TRIGGER audit_logs_no_update BEFORE UPDATE ON audit_logs BEGIN SELECT RAISE(ABORT, 'audit_logs is append-only'); END");
+            DB::unprepared("CREATE TRIGGER audit_logs_no_delete BEFORE DELETE ON audit_logs BEGIN SELECT RAISE(ABORT, 'audit_logs is append-only'); END");
+        }
     }
 
     public function down(): void
     {
+        DB::unprepared('DROP TRIGGER IF EXISTS audit_logs_no_update');
+        DB::unprepared('DROP TRIGGER IF EXISTS audit_logs_no_delete');
         foreach (['audit_logs','qa_reports','qa_templates','pdf_analyses','statements','transactions','accounts','customers','branding_settings'] as $t) {
             Schema::dropIfExists($t);
         }

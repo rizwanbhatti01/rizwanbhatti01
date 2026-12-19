@@ -16,7 +16,7 @@ final class Roles
     private const MATRIX = [
         self::SUPER_ADMIN => ['*'],
         self::ADMIN => ['view', 'view_sensitive', 'manage_users', 'view_audit', 'edit_branding', 'manage_demo_data',
-            'generate', 'download', 'analyze', 'qa', 'sign_test', 'view_settings'],
+            'generate', 'download', 'analyze', 'qa', 'sign_test', 'view_settings', 'revoke'],
         self::DEVELOPER => ['view', 'view_sensitive', 'edit_branding', 'manage_demo_data', 'generate', 'download',
             'analyze', 'qa', 'sign_test', 'view_settings'],
         self::AUDITOR => ['view', 'view_audit', 'download', 'view_settings'],

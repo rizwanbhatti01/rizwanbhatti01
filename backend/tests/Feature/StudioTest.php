@@ -137,4 +137,22 @@ class StudioTest extends TestCase
         $f = \Illuminate\Http\UploadedFile::fake()->createWithContent('x.png', '<?php echo 1;');
         $this->as('dev@studio.test')->post('/api/branding/logo', ['logo' => $f], ['Accept' => 'application/json'])->assertStatus(422);
     }
+
+    public function test_revocation_flow_and_permissions(): void
+    {
+        $id = $this->as('dev@studio.test')->postJson('/api/statements', $this->body('d'))->json('id');
+        $this->postJson("/api/statements/$id/revoke", ['reason' => 'issued in error'])->assertForbidden();
+        $ref = \App\Models\Statement::find($id)->reference;
+        $this->as('admin@studio.test')->postJson("/api/statements/$id/revoke", ['reason' => 'issued in error'])->assertOk()->assertJsonPath('status', 'revoked');
+        $this->postJson("/api/statements/$id/revoke", ['reason' => 'issued in error'])->assertStatus(409);
+        $this->getJson("/api/verify/$ref")->assertJsonPath('result', 'revoked');
+        $this->assertDatabaseHas('audit_logs', ['action' => 'statement.revoked']);
+    }
+
+    public function test_audit_log_is_append_only_in_database(): void
+    {
+        \App\Services\AuditLogger::log('test.event');
+        $this->expectException(\Illuminate\Database\QueryException::class);
+        \Illuminate\Support\Facades\DB::table('audit_logs')->update(['action' => 'tampered']);
+    }
 }

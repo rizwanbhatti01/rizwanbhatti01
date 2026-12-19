@@ -49,6 +49,8 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     });
     Route::post('/statements/{statement}/sign-test', [StatementController::class, 'signTest'])->middleware('can:sign_test');
 
+    Route::post('/statements/{statement}/revoke', [StatementController::class, 'revoke'])->middleware('can:revoke');
+
     Route::middleware('can:analyze')->group(function () {
         Route::post('/analyses', [AnalysisController::class, 'store'])->middleware('throttle:uploads');
         Route::get('/analyses/{analysis}/report', [AnalysisController::class, 'report']);
