@@ -1,0 +1,11 @@
+node_modules/
+.next/
+__pycache__/
+.pytest_cache/
+.venv/
+*.sqlite
+.env
+.env.local
+backend/storage/app/private/
+backend/storage/app/dompdf-fonts/
+backend/vendor/

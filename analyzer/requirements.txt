@@ -1,0 +1,10 @@
+pymupdf
+pypdf
+pyhanko
+cryptography
+fastapi
+uvicorn
+python-multipart
+reportlab
+pytest
+httpx
